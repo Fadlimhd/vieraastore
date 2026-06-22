@@ -1,0 +1,1588 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes" />
+    <title>Pembayaran Store</title>
+
+    <!-- Font & Ikon -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+
+    <style>
+        /* RESET & GLOBAL */
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --pink-100: #ffe4ec;
+            --pink-200: #ffc0d0;
+            --pink-300: #ff8fab;
+            --pink-400: #fb6f92;
+            --pink-500: #e8436e;
+            --pink-600: #c92a4a;
+            --white: #ffffff;
+            --glass-bg: rgba(255, 255, 255, 0.65);
+            --glass-border: rgba(255, 255, 255, 0.45);
+            --shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+            --radius: 24px;
+            --radius-sm: 14px;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            min-height: 100vh;
+            padding: 20px 16px 10px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            color: #2d1b20;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            background-image: url('IMG-20260622-WA0055.jpg');
+            background-size: cover;
+            background-position: center center;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.25);
+            backdrop-filter: blur(3px);
+            -webkit-backdrop-filter: blur(3px);
+            z-index: 0;
+        }
+
+        .app-wrapper {
+            max-width: 440px;
+            width: 100%;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* LOADING SCREEN */
+        #loading-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: rgba(255, 245, 247, 0.92);
+            backdrop-filter: blur(8px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.6s ease, visibility 0.6s ease;
+        }
+        #loading-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .loader-heart {
+            font-size: 48px;
+            color: var(--pink-500);
+            animation: pulseHeart 1s ease-in-out infinite;
+        }
+        @keyframes pulseHeart {
+            0%,
+            100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.25);
+            }
+        }
+        .loader-text {
+            margin-top: 12px;
+            font-weight: 500;
+            color: var(--pink-500);
+            letter-spacing: 1px;
+            font-size: 15px;
+        }
+
+        /* GLASS CARD + FRAME */
+        .glass-card {
+            position: relative;
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 3px solid rgba(232, 67, 110, 0.4);
+            outline: 2px solid rgba(232, 67, 110, 0.2);
+            outline-offset: 4px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 20px 18px;
+            transition: var(--transition);
+            overflow: visible;
+        }
+
+        /* RIBBON 🎀 */
+        .ribbon-emoji {
+            position: absolute;
+            top: -16px;
+            right: -10px;
+            z-index: 10;
+            font-size: 52px;
+            filter: drop-shadow(0 6px 16px rgba(232, 67, 110, 0.35));
+            animation: floatRibbon 3s ease-in-out infinite;
+            line-height: 1;
+            pointer-events: none;
+            transform: rotate(8deg);
+        }
+        @keyframes floatRibbon {
+            0%,
+            100% {
+                transform: rotate(8deg) translateY(0);
+            }
+            50% {
+                transform: rotate(8deg) translateY(-6px);
+            }
+        }
+
+        /* HEADER STORE */
+        .store-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+        .store-avatar {
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--white);
+            box-shadow: 0 4px 12px rgba(232, 67, 110, 0.2);
+            background: var(--pink-200);
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            color: var(--pink-500);
+            overflow: hidden;
+        }
+        .store-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .store-info h1 {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--pink-600);
+            line-height: 1.2;
+            text-shadow: 0 1px 4px rgba(255, 255, 255, 0.3);
+        }
+        .store-info .admin-name {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--pink-600);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+        .store-info .admin-name i {
+            font-size: 12px;
+        }
+
+        /* BADGE ADMIN */
+        .badge-admin {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(4px);
+            padding: 4px 12px 4px 8px;
+            border-radius: 30px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--pink-500);
+            cursor: pointer;
+            transition: var(--transition);
+            border: 1px solid rgba(232, 67, 110, 0.15);
+            margin-top: 4px;
+        }
+        .badge-admin:hover {
+            background: var(--pink-100);
+            transform: scale(1.02);
+        }
+
+        /* SECTION TITLE */
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--pink-600);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-shadow: 0 1px 4px rgba(255, 255, 255, 0.2);
+        }
+        .section-title i {
+            font-size: 18px;
+            color: var(--pink-400);
+        }
+
+        /* PAYMENT CARDS */
+        .payment-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .payment-item {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            border-radius: var(--radius-sm);
+            padding: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            transition: var(--transition);
+        }
+        .payment-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(232, 67, 110, 0.12);
+        }
+
+        .payment-item .label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--pink-500);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+        .payment-item .label i {
+            font-size: 18px;
+        }
+
+        .payment-item .value {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1e1216;
+            letter-spacing: 0.3px;
+            word-break: break-all;
+        }
+        .payment-item .value.dana-number {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--pink-600);
+        }
+
+        .payment-item .sub {
+            font-size: 12px;
+            color: #7a5a64;
+            margin-top: 2px;
+        }
+
+        /* QRIS */
+        .qris-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 8px 0 4px;
+        }
+        .qris-container .qris-placeholder {
+            width: 160px;
+            height: 160px;
+            background: var(--white);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px dashed var(--pink-200);
+            color: var(--pink-300);
+            font-size: 14px;
+            font-weight: 500;
+            flex-direction: column;
+            gap: 6px;
+            transition: var(--transition);
+            overflow: hidden;
+        }
+        .qris-container .qris-placeholder img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: var(--radius-sm);
+        }
+        .qris-container .qris-placeholder i {
+            font-size: 40px;
+            opacity: 0.6;
+        }
+        .qris-container .qris-label {
+            margin-top: 8px;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--pink-500);
+            text-shadow: 0 1px 4px rgba(255, 255, 255, 0.2);
+        }
+
+        /* FEE INFO */
+        .fee-info {
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin: 10px 0 16px 0;
+            border-left: 4px solid var(--pink-400);
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        .fee-info i {
+            color: var(--pink-500);
+            font-size: 18px;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+        .fee-info .fee-text {
+            font-size: 13px;
+            color: #5a3a44;
+            line-height: 1.5;
+        }
+        .fee-info .fee-text strong {
+            color: var(--pink-600);
+        }
+        .fee-info .fee-text .highlight {
+            background: rgba(232, 67, 110, 0.1);
+            padding: 0 4px;
+            border-radius: 4px;
+            font-weight: 700;
+        }
+
+        /* BUTTONS */
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 16px 0 10px;
+        }
+        .btn-group .btn {
+            flex: 1 0 calc(50% - 10px);
+            min-width: 120px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 16px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 14px;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+            background: var(--white);
+            color: var(--pink-600);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            text-decoration: none;
+            font-family: 'Quicksand', sans-serif;
+            border: 1px solid rgba(232, 67, 110, 0.12);
+        }
+        .btn i {
+            font-size: 16px;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(232, 67, 110, 0.18);
+        }
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--pink-400), var(--pink-500));
+            color: white;
+            border: none;
+            box-shadow: 0 4px 16px rgba(232, 67, 110, 0.25);
+        }
+        .btn-primary:hover {
+            box-shadow: 0 8px 28px rgba(232, 67, 110, 0.35);
+            background: linear-gradient(135deg, var(--pink-500), var(--pink-600));
+        }
+
+        .btn-outline {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(4px);
+            border: 1.5px solid var(--pink-300);
+            color: var(--pink-500);
+        }
+        .btn-outline:hover {
+            background: var(--pink-100);
+            border-color: var(--pink-400);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #6fcf97, #27ae60);
+            color: white;
+            border: none;
+            box-shadow: 0 4px 16px rgba(39, 174, 96, 0.25);
+        }
+        .btn-success:hover {
+            box-shadow: 0 8px 28px rgba(39, 174, 96, 0.35);
+        }
+
+        .btn-wa {
+            background: #25d366;
+            color: white;
+            border: none;
+            box-shadow: 0 4px 16px rgba(37, 211, 102, 0.25);
+        }
+        .btn-wa:hover {
+            background: #1da851;
+            box-shadow: 0 8px 28px rgba(37, 211, 102, 0.35);
+        }
+
+        /* SOCIAL LINKS */
+        .social-section {
+            margin: 20px 0 14px;
+        }
+        .social-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 6px;
+        }
+        .social-grid .social-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(4px);
+            padding: 8px 16px 8px 14px;
+            border-radius: 40px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--pink-600);
+            text-decoration: none;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            transition: var(--transition);
+            flex: 0 1 auto;
+        }
+        .social-link i {
+            font-size: 16px;
+            color: var(--pink-400);
+        }
+        .social-link:hover {
+            background: var(--white);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(232, 67, 110, 0.1);
+        }
+        .social-link .s-label {
+            font-size: 11px;
+            font-weight: 400;
+            color: #7a5a64;
+        }
+
+        /* FOOTER */
+        .footer {
+            text-align: center;
+            font-size: 12px;
+            color: #5a3a44;
+            padding: 16px 0 4px;
+            letter-spacing: 0.3px;
+            font-weight: 500;
+            text-shadow: 0 1px 4px rgba(255, 255, 255, 0.3);
+        }
+        .footer span {
+            color: var(--pink-500);
+            font-weight: 600;
+        }
+
+        /* ADMIN PANEL (MODAL) */
+        .admin-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+        }
+        .admin-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        .admin-panel {
+            background: rgba(255, 245, 247, 0.95);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: var(--radius);
+            max-width: 420px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 24px 20px 20px;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.15);
+            transform: scale(0.95) translateY(12px);
+            transition: var(--transition);
+        }
+        .admin-overlay.active .admin-panel {
+            transform: scale(1) translateY(0);
+        }
+        .admin-panel::-webkit-scrollbar {
+            width: 4px;
+        }
+        .admin-panel::-webkit-scrollbar-thumb {
+            background: var(--pink-300);
+            border-radius: 20px;
+        }
+
+        .admin-panel .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+        .admin-panel .panel-header h2 {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--pink-600);
+        }
+        .admin-panel .panel-header .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: var(--pink-400);
+            cursor: pointer;
+            transition: var(--transition);
+            padding: 4px 8px;
+            border-radius: 30px;
+        }
+        .admin-panel .panel-header .close-btn:hover {
+            background: var(--pink-100);
+            color: var(--pink-600);
+        }
+
+        .admin-panel .form-group {
+            margin-bottom: 14px;
+        }
+        .admin-panel .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--pink-500);
+            margin-bottom: 4px;
+        }
+        .admin-panel .form-group input,
+        .admin-panel .form-group textarea {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            border: 1.5px solid rgba(232, 67, 110, 0.15);
+            background: rgba(255, 255, 255, 0.7);
+            font-family: 'Quicksand', sans-serif;
+            font-size: 14px;
+            transition: var(--transition);
+            color: #1e1216;
+        }
+        .admin-panel .form-group input:focus,
+        .admin-panel .form-group textarea:focus {
+            outline: none;
+            border-color: var(--pink-400);
+            box-shadow: 0 0 0 3px rgba(232, 67, 110, 0.08);
+            background: var(--white);
+        }
+        .admin-panel .form-group .file-input-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .admin-panel .form-group .file-input-wrap input[type="file"] {
+            flex: 1;
+            padding: 8px;
+            font-size: 13px;
+            border: 1.5px dashed var(--pink-200);
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+        }
+        .admin-panel .form-group .file-input-wrap .qris-preview {
+            width: 56px;
+            height: 56px;
+            border-radius: 12px;
+            border: 1.5px solid var(--pink-200);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--white);
+            flex-shrink: 0;
+        }
+        .admin-panel .form-group .file-input-wrap .qris-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        .admin-panel .form-group .file-input-wrap .qris-preview i {
+            font-size: 24px;
+            color: var(--pink-300);
+        }
+
+        .admin-panel .btn-save {
+            width: 100%;
+            padding: 14px;
+            border-radius: 40px;
+            border: none;
+            background: linear-gradient(135deg, var(--pink-400), var(--pink-500));
+            color: white;
+            font-weight: 700;
+            font-size: 16px;
+            font-family: 'Quicksand', sans-serif;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 4px 16px rgba(232, 67, 110, 0.2);
+            margin-top: 6px;
+        }
+        .admin-panel .btn-save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 28px rgba(232, 67, 110, 0.3);
+        }
+
+        /* LOGIN OVERLAY */
+        .login-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 1100;
+            background: rgba(0, 0, 0, 0.35);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+        }
+        .login-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        .login-box {
+            background: rgba(255, 245, 247, 0.95);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: var(--radius);
+            max-width: 360px;
+            width: 100%;
+            padding: 28px 24px 24px;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.15);
+            transform: scale(0.95) translateY(12px);
+            transition: var(--transition);
+        }
+        .login-overlay.active .login-box {
+            transform: scale(1) translateY(0);
+        }
+        .login-box .login-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--pink-600);
+            text-align: center;
+            margin-bottom: 6px;
+        }
+        .login-box .login-sub {
+            text-align: center;
+            font-size: 14px;
+            color: var(--pink-400);
+            margin-bottom: 20px;
+        }
+        .login-box .form-group {
+            margin-bottom: 14px;
+        }
+        .login-box .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--pink-500);
+            margin-bottom: 4px;
+        }
+        .login-box .form-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: var(--radius-sm);
+            border: 1.5px solid rgba(232, 67, 110, 0.15);
+            background: rgba(255, 255, 255, 0.7);
+            font-family: 'Quicksand', sans-serif;
+            font-size: 14px;
+            transition: var(--transition);
+            color: #1e1216;
+        }
+        .login-box .form-group input:focus {
+            outline: none;
+            border-color: var(--pink-400);
+            box-shadow: 0 0 0 3px rgba(232, 67, 110, 0.08);
+            background: var(--white);
+        }
+        .login-box .btn-login {
+            width: 100%;
+            padding: 14px;
+            border-radius: 40px;
+            border: none;
+            background: linear-gradient(135deg, var(--pink-400), var(--pink-500));
+            color: white;
+            font-weight: 700;
+            font-size: 16px;
+            font-family: 'Quicksand', sans-serif;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 4px 16px rgba(232, 67, 110, 0.2);
+            margin-top: 6px;
+        }
+        .login-box .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 28px rgba(232, 67, 110, 0.3);
+        }
+        .login-box .login-error {
+            color: #e74c3c;
+            font-size: 13px;
+            text-align: center;
+            margin-top: 10px;
+            min-height: 20px;
+        }
+
+        /* TOAST */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            padding: 12px 24px;
+            border-radius: 40px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            font-weight: 500;
+            color: var(--pink-600);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            z-index: 999;
+            opacity: 0;
+            transition: all 0.4s ease;
+            pointer-events: none;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            white-space: nowrap;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+            pointer-events: auto;
+        }
+        .toast i {
+            font-size: 18px;
+            color: var(--pink-400);
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 480px) {
+            body {
+                padding: 12px 10px 6px;
+            }
+            .glass-card {
+                padding: 16px 14px;
+            }
+            .store-avatar {
+                width: 50px;
+                height: 50px;
+                font-size: 22px;
+            }
+            .store-info h1 {
+                font-size: 18px;
+            }
+            .payment-item .value.dana-number {
+                font-size: 17px;
+            }
+            .qris-container .qris-placeholder {
+                width: 130px;
+                height: 130px;
+            }
+            .btn {
+                font-size: 13px;
+                padding: 10px 14px;
+            }
+            .btn-group .btn {
+                flex: 1 0 100%;
+            }
+            .social-grid .social-link {
+                font-size: 12px;
+                padding: 6px 12px;
+            }
+            .admin-panel {
+                padding: 18px 14px;
+            }
+            .login-box {
+                padding: 20px 16px;
+            }
+            .fee-info {
+                padding: 10px 12px;
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .fee-info i {
+                margin-bottom: 2px;
+            }
+            .ribbon-emoji {
+                font-size: 38px;
+                top: -12px;
+                right: -6px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .store-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+            .store-avatar {
+                width: 44px;
+                height: 44px;
+                font-size: 18px;
+            }
+            .store-info h1 {
+                font-size: 16px;
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--pink-300);
+            border-radius: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- LOADING SCREEN -->
+    <div id="loading-screen">
+        <div class="loader-heart"><i class="fas fa-heart"></i></div>
+        <div class="loader-text">Memuat &hellip;</div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="toast"><i class="fas fa-check-circle"></i> <span id="toast-msg">Tersalin!</span></div>
+
+    <!-- LOGIN OVERLAY -->
+    <div id="loginOverlay" class="login-overlay">
+        <div class="login-box">
+            <div class="login-title"><i class="fas fa-lock" style="color:var(--pink-400);margin-right:8px;"></i>Admin Login</div>
+            <div class="login-sub">Masukkan kredensial untuk mengelola</div>
+            <div class="form-group">
+                <label><i class="fas fa-user"></i> Username</label>
+                <input type="text" id="loginUsername" placeholder="Username" autocomplete="username" />
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-key"></i> Password</label>
+                <input type="password" id="loginPassword" placeholder="Password" autocomplete="current-password" />
+            </div>
+            <button class="btn-login" id="loginBtn"><i class="fas fa-sign-in-alt" style="margin-right:8px;"></i>Masuk</button>
+            <div id="loginError" class="login-error"></div>
+        </div>
+    </div>
+
+    <!-- ADMIN OVERLAY -->
+    <div id="adminOverlay" class="admin-overlay">
+        <div class="admin-panel">
+            <div class="panel-header">
+                <h2><i class="fas fa-cog" style="color:var(--pink-400);margin-right:8px;"></i>Pengaturan Store</h2>
+                <div style="display:flex;gap:8px;">
+                    <button class="close-btn" id="logoutAdminBtn" title="Logout" style="font-size:18px;color:var(--pink-400);"><i class="fas fa-sign-out-alt"></i></button>
+                    <button class="close-btn" id="closeAdminBtn"><i class="fas fa-times"></i></button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Nama Store</label>
+                <input type="text" id="storeName" placeholder="Contoh: Vieraa Store" />
+            </div>
+            <div class="form-group">
+                <label>Nama Admin</label>
+                <input type="text" id="adminName" placeholder="Nama admin" />
+            </div>
+            <div class="form-group">
+                <label>Nomor WhatsApp Admin</label>
+                <input type="text" id="adminWhatsapp" placeholder="628xxxxxxxxx" />
+            </div>
+            <div class="form-group">
+                <label>Nomor DANA</label>
+                <input type="text" id="danaNumber" placeholder="081234567890" />
+            </div>
+            <div class="form-group">
+                <label>QRIS (upload gambar)</label>
+                <div class="file-input-wrap">
+                    <input type="file" id="qrisUpload" accept="image/*" />
+                    <div class="qris-preview" id="qrisPreview"><i class="fas fa-qrcode"></i></div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Username TikTok Admin</label>
+                <input type="text" id="tiktokUser" placeholder="@username" />
+            </div>
+            <div class="form-group">
+                <label>Link Saluran WhatsApp</label>
+                <input type="text" id="waChannelLink" placeholder="https://whatsapp.com/channel/..." />
+            </div>
+            <div class="form-group">
+                <label>Link Group Store</label>
+                <input type="text" id="groupLink" placeholder="https://chat.whatsapp.com/..." />
+            </div>
+            <div class="form-group">
+                <label>Link Instagram Admin</label>
+                <input type="text" id="instagramLink" placeholder="https://instagram.com/..." />
+            </div>
+            <div class="form-group">
+                <label>Foto Profil Admin (URL)</label>
+                <input type="text" id="profilePhoto" placeholder="https://example.com/photo.jpg" />
+            </div>
+
+            <hr style="border:0;border-top:1px solid var(--pink-200);margin:16px 0;" />
+
+            <!-- Ubah Password -->
+            <div style="margin-bottom:14px;">
+                <label style="font-weight:700;color:var(--pink-500);display:block;margin-bottom:4px;"><i class="fas fa-key"></i> Ubah Password</label>
+                <div class="form-group" style="margin-bottom:8px;">
+                    <label>Password Lama</label>
+                    <input type="password" id="oldPassword" placeholder="Masukkan password lama" />
+                </div>
+                <div class="form-group" style="margin-bottom:8px;">
+                    <label>Password Baru</label>
+                    <input type="password" id="newPassword" placeholder="Password baru" />
+                </div>
+                <div class="form-group" style="margin-bottom:8px;">
+                    <label>Konfirmasi Password Baru</label>
+                    <input type="password" id="confirmPassword" placeholder="Ulangi password baru" />
+                </div>
+                <button class="btn btn-outline" id="changePasswordBtn" style="width:100%;"><i class="fas fa-save"></i> Ganti Password</button>
+            </div>
+
+            <button class="btn-save" id="saveAdminBtn"><i class="fas fa-save" style="margin-right:8px;"></i>Simpan Pengaturan</button>
+        </div>
+    </div>
+
+    <!-- MAIN APP -->
+    <div class="app-wrapper" id="app">
+
+        <!-- GLASS CARD UTAMA + RIBBON 🎀 -->
+        <div class="glass-card">
+            <!-- PITA EMOJI -->
+            <div class="ribbon-emoji">🎀</div>
+
+            <!-- HEADER -->
+            <div class="store-header">
+                <div class="store-avatar" id="profileAvatar">
+                    <i class="fas fa-user-circle"></i>
+                </div>
+                <div class="store-info">
+                    <h1 id="displayStoreName">Vieraa Store</h1>
+                    <div class="admin-name">
+                        <i class="fas fa-crown"></i> <span id="displayAdminName">Admin</span>
+                        <span class="badge-admin" id="openAdminBtn">
+                            <i class="fas fa-pen"></i> Kelola
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PAYMENT SECTION -->
+            <div class="section-title"><i class="fas fa-credit-card"></i> Metode Pembayaran</div>
+
+            <div class="payment-grid">
+                <!-- DANA -->
+                <div class="payment-item">
+                    <div class="label"><i class="fas fa-wallet" style="color:#2b7be4;"></i> DANA</div>
+                    <div class="value dana-number" id="displayDana">081234567890</div>
+                    <div class="sub">Salin nomor atau hubungi admin</div>
+                    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+                        <button class="btn btn-outline" id="copyDanaBtn" style="flex:1;"><i class="fas fa-copy"></i> Salin</button>
+                        <button class="btn btn-wa" id="waDanaBtn" style="flex:1;"><i class="fab fa-whatsapp"></i> WA</button>
+                    </div>
+                </div>
+
+                <!-- QRIS -->
+                <div class="payment-item">
+                    <div class="label"><i class="fas fa-qrcode" style="color:#6f4f8a;"></i> QRIS</div>
+                    <div class="qris-container">
+                        <div class="qris-placeholder" id="qrisDisplay">
+                            <i class="fas fa-qrcode"></i>
+                            <span style="font-size:11px;">Belum diunggah</span>
+                        </div>
+                        <div class="qris-label">Scan QRIS untuk pembayaran</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FEE INFO -->
+            <div class="fee-info">
+                <i class="fas fa-info-circle"></i>
+                <div class="fee-text">
+                    <strong>Perhatian!</strong> Biaya transfer (fee) sebesar <strong class="highlight">Rp 200,-</strong> dikenakan untuk pembayaran via DANA dan QRIS. 
+                    Jika tidak menyertakan fee, pembayaran <strong>tidak akan diproses</strong>.
+                </div>
+            </div>
+
+            <!-- ACTION BUTTONS -->
+            <div class="btn-group">
+                <button class="btn btn-wa" id="contactAdminBtn"><i class="fab fa-whatsapp"></i> Hubungi Admin</button>
+                <button class="btn btn-success" id="payConfirmBtn"><i class="fas fa-check-circle"></i> Saya Sudah Bayar</button>
+            </div>
+
+            <!-- SOCIAL SECTION -->
+            <div class="social-section">
+                <div class="section-title" style="font-size:14px;margin-bottom:8px;"><i class="fas fa-share-alt"></i> Sosial Media</div>
+                <div class="social-grid" id="socialGrid">
+                    <!-- diisi JS -->
+                </div>
+            </div>
+
+            <!-- FOOTER -->
+            <div class="footer">
+                Powered By <span>Vieraa Store</span> &bull; <span id="footerYear">2026</span>
+            </div>
+
+        </div><!-- end glass-card -->
+    </div><!-- end app-wrapper -->
+
+    <script>
+        (function() {
+            'use strict';
+
+            // --- DOM refs ---
+            const $ = (s) => document.querySelector(s);
+            const $$ = (s) => document.querySelectorAll(s);
+
+            // Loading
+            const loadingScreen = $('#loading-screen');
+
+            // Display elements
+            const displayStoreName = $('#displayStoreName');
+            const displayAdminName = $('#displayAdminName');
+            const displayDana = $('#displayDana');
+            const qrisDisplay = $('#qrisDisplay');
+            const profileAvatar = $('#profileAvatar');
+            const socialGrid = $('#socialGrid');
+
+            // Admin form
+            const storeNameInp = $('#storeName');
+            const adminNameInp = $('#adminName');
+            const adminWhatsappInp = $('#adminWhatsapp');
+            const danaNumberInp = $('#danaNumber');
+            const qrisUpload = $('#qrisUpload');
+            const qrisPreview = $('#qrisPreview');
+            const tiktokUserInp = $('#tiktokUser');
+            const waChannelLinkInp = $('#waChannelLink');
+            const groupLinkInp = $('#groupLink');
+            const instagramLinkInp = $('#instagramLink');
+            const profilePhotoInp = $('#profilePhoto');
+
+            const openAdminBtn = $('#openAdminBtn');
+            const closeAdminBtn = $('#closeAdminBtn');
+            const adminOverlay = $('#adminOverlay');
+            const saveAdminBtn = $('#saveAdminBtn');
+            const logoutAdminBtn = $('#logoutAdminBtn');
+
+            // Login
+            const loginOverlay = $('#loginOverlay');
+            const loginUsername = $('#loginUsername');
+            const loginPassword = $('#loginPassword');
+            const loginBtn = $('#loginBtn');
+            const loginError = $('#loginError');
+
+            // Change password
+            const oldPassword = $('#oldPassword');
+            const newPassword = $('#newPassword');
+            const confirmPassword = $('#confirmPassword');
+            const changePasswordBtn = $('#changePasswordBtn');
+
+            // Action buttons
+            const copyDanaBtn = $('#copyDanaBtn');
+            const waDanaBtn = $('#waDanaBtn');
+            const contactAdminBtn = $('#contactAdminBtn');
+            const payConfirmBtn = $('#payConfirmBtn');
+
+            // Toast
+            const toast = $('#toast');
+            const toastMsg = $('#toast-msg');
+
+            // --- Default data ---
+            const DEFAULTS = {
+                storeName: 'Vieraa Store',
+                adminName: 'Admin',
+                adminWhatsapp: '6281234567890',
+                danaNumber: '081234567890',
+                qrisImage: '',
+                tiktokUser: '@vieraa',
+                waChannelLink: '',
+                groupLink: '',
+                instagramLink: '',
+                profilePhoto: ''
+            };
+
+            // --- Credentials default ---
+            const DEFAULT_USERNAME = 'admin';
+            const DEFAULT_PASSWORD = 'admin123';
+
+            // --- State ---
+            let storeData = {};
+
+            // --- Helper Auth ---
+            function getCredentials() {
+                try {
+                    const raw = localStorage.getItem('vieraa_admin_cred');
+                    if (raw) {
+                        return JSON.parse(raw);
+                    }
+                } catch (_) {}
+                const cred = {
+                    username: DEFAULT_USERNAME,
+                    passwordHash: btoa(DEFAULT_PASSWORD)
+                };
+                localStorage.setItem('vieraa_admin_cred', JSON.stringify(cred));
+                return cred;
+            }
+
+            function verifyLogin(username, password) {
+                const cred = getCredentials();
+                if (username === cred.username && btoa(password) === cred.passwordHash) {
+                    return true;
+                }
+                return false;
+            }
+
+            function updatePassword(oldPass, newPass, confirmPass) {
+                const cred = getCredentials();
+                if (btoa(oldPass) !== cred.passwordHash) {
+                    return { success: false, msg: 'Password lama salah' };
+                }
+                if (newPass.length < 6) {
+                    return { success: false, msg: 'Password baru minimal 6 karakter' };
+                }
+                if (newPass !== confirmPass) {
+                    return { success: false, msg: 'Konfirmasi password tidak cocok' };
+                }
+                cred.passwordHash = btoa(newPass);
+                localStorage.setItem('vieraa_admin_cred', JSON.stringify(cred));
+                return { success: true, msg: 'Password berhasil diubah' };
+            }
+
+            function isAdminLoggedIn() {
+                return sessionStorage.getItem('admin_logged_in') === 'true';
+            }
+
+            function setAdminLoggedIn(val) {
+                if (val) {
+                    sessionStorage.setItem('admin_logged_in', 'true');
+                } else {
+                    sessionStorage.removeItem('admin_logged_in');
+                }
+            }
+
+            // --- Load / Save Store ---
+            function loadFromStorage() {
+                try {
+                    const raw = localStorage.getItem('vieraa_store_data');
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        storeData = { ...DEFAULTS, ...parsed };
+                    } else {
+                        storeData = { ...DEFAULTS };
+                    }
+                } catch (_) {
+                    storeData = { ...DEFAULTS };
+                }
+                if (typeof storeData.qrisImage !== 'string') storeData.qrisImage = '';
+                if (typeof storeData.profilePhoto !== 'string') storeData.profilePhoto = '';
+                if (typeof storeData.adminWhatsapp !== 'string') storeData.adminWhatsapp = DEFAULTS.adminWhatsapp;
+            }
+
+            function saveToStorage() {
+                localStorage.setItem('vieraa_store_data', JSON.stringify(storeData));
+            }
+
+            // --- Toast ---
+            function showToast(msg, icon = 'fa-check-circle') {
+                toastMsg.textContent = msg;
+                toast.querySelector('i').className = 'fas ' + icon;
+                toast.classList.add('show');
+                clearTimeout(toast._timer);
+                toast._timer = setTimeout(() => toast.classList.remove('show'), 2200);
+            }
+
+            // --- Render UI ---
+            function renderUI() {
+                displayStoreName.textContent = storeData.storeName || DEFAULTS.storeName;
+                displayAdminName.textContent = storeData.adminName || DEFAULTS.adminName;
+                displayDana.textContent = storeData.danaNumber || DEFAULTS.danaNumber;
+
+                if (storeData.profilePhoto && storeData.profilePhoto.trim() !== '') {
+                    profileAvatar.innerHTML = `<img src="${storeData.profilePhoto}" alt="profil" />`;
+                } else {
+                    profileAvatar.innerHTML = `<i class="fas fa-user-circle"></i>`;
+                }
+
+                if (storeData.qrisImage && storeData.qrisImage.trim() !== '') {
+                    qrisDisplay.innerHTML = `<img src="${storeData.qrisImage}" alt="QRIS" />`;
+                } else {
+                    qrisDisplay.innerHTML = `<i class="fas fa-qrcode"></i><span style="font-size:11px;">Belum diunggah</span>`;
+                }
+
+                renderSocialLinks();
+
+                storeNameInp.value = storeData.storeName || '';
+                adminNameInp.value = storeData.adminName || '';
+                adminWhatsappInp.value = storeData.adminWhatsapp || '';
+                danaNumberInp.value = storeData.danaNumber || '';
+                tiktokUserInp.value = storeData.tiktokUser || '';
+                waChannelLinkInp.value = storeData.waChannelLink || '';
+                groupLinkInp.value = storeData.groupLink || '';
+                instagramLinkInp.value = storeData.instagramLink || '';
+                profilePhotoInp.value = storeData.profilePhoto || '';
+
+                if (storeData.qrisImage && storeData.qrisImage.trim() !== '') {
+                    qrisPreview.innerHTML = `<img src="${storeData.qrisImage}" alt="QRIS preview" />`;
+                } else {
+                    qrisPreview.innerHTML = `<i class="fas fa-qrcode"></i>`;
+                }
+            }
+
+            function renderSocialLinks() {
+                const links = [];
+                if (storeData.tiktokUser) {
+                    const username = storeData.tiktokUser.replace('@', '').trim();
+                    if (username) {
+                        links.push({
+                            icon: 'fab fa-tiktok',
+                            label: 'TikTok',
+                            url: `https://www.tiktok.com/@${username}`
+                        });
+                    }
+                }
+                if (storeData.adminWhatsapp) {
+                    const wa = storeData.adminWhatsapp.replace(/\D/g, '');
+                    if (wa) {
+                        links.push({
+                            icon: 'fab fa-whatsapp',
+                            label: 'WhatsApp',
+                            url: `https://wa.me/${wa}`
+                        });
+                    }
+                }
+                if (storeData.waChannelLink && storeData.waChannelLink.trim() !== '') {
+                    links.push({
+                        icon: 'fab fa-whatsapp',
+                        label: 'Saluran',
+                        url: storeData.waChannelLink.trim()
+                    });
+                }
+                if (storeData.groupLink && storeData.groupLink.trim() !== '') {
+                    links.push({
+                        icon: 'fas fa-users',
+                        label: 'Group',
+                        url: storeData.groupLink.trim()
+                    });
+                }
+                if (storeData.instagramLink && storeData.instagramLink.trim() !== '') {
+                    links.push({
+                        icon: 'fab fa-instagram',
+                        label: 'Instagram',
+                        url: storeData.instagramLink.trim()
+                    });
+                }
+
+                if (links.length === 0) {
+                    socialGrid.innerHTML = `<span style="font-size:13px;color:#7a5a64;">Belum ada sosial media</span>`;
+                    return;
+                }
+
+                socialGrid.innerHTML = links.map(l =>
+                    `<a href="${l.url}" target="_blank" rel="noopener" class="social-link">
+                                <i class="${l.icon}"></i> ${l.label}
+                            </a>`
+                ).join('');
+            }
+
+            // --- Admin Panel ---
+            function openAdmin() {
+                if (!isAdminLoggedIn()) {
+                    loginOverlay.classList.add('active');
+                    loginUsername.value = '';
+                    loginPassword.value = '';
+                    loginError.textContent = '';
+                    loginUsername.focus();
+                    return;
+                }
+                renderUI();
+                adminOverlay.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeAdmin() {
+                adminOverlay.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+
+            function saveAdmin() {
+                const storeName = storeNameInp.value.trim() || DEFAULTS.storeName;
+                const adminName = adminNameInp.value.trim() || DEFAULTS.adminName;
+                const adminWhatsapp = adminWhatsappInp.value.trim() || DEFAULTS.adminWhatsapp;
+                const danaNumber = danaNumberInp.value.trim() || DEFAULTS.danaNumber;
+                const tiktokUser = tiktokUserInp.value.trim() || '';
+                const waChannelLink = waChannelLinkInp.value.trim() || '';
+                const groupLink = groupLinkInp.value.trim() || '';
+                const instagramLink = instagramLinkInp.value.trim() || '';
+                const profilePhoto = profilePhotoInp.value.trim() || '';
+
+                storeData.storeName = storeName;
+                storeData.adminName = adminName;
+                storeData.adminWhatsapp = adminWhatsapp;
+                storeData.danaNumber = danaNumber;
+                storeData.tiktokUser = tiktokUser;
+                storeData.waChannelLink = waChannelLink;
+                storeData.groupLink = groupLink;
+                storeData.instagramLink = instagramLink;
+                storeData.profilePhoto = profilePhoto;
+
+                saveToStorage();
+                renderUI();
+                showToast('Pengaturan berhasil disimpan!', 'fa-check-circle');
+            }
+
+            // --- QRIS upload ---
+            function handleQrisUpload(file) {
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const base64 = e.target.result;
+                    storeData.qrisImage = base64;
+                    saveToStorage();
+                    renderUI();
+                    qrisPreview.innerHTML = `<img src="${base64}" alt="QRIS preview" />`;
+                    showToast('QRIS berhasil diunggah!', 'fa-check-circle');
+                };
+                reader.readAsDataURL(file);
+            }
+
+            // --- Actions ---
+            function copyDana() {
+                const number = storeData.danaNumber || DEFAULTS.danaNumber;
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(number).then(() => {
+                        showToast('Nomor DANA tersalin!', 'fa-copy');
+                    }).catch(() => {
+                        fallbackCopy(number);
+                    });
+                } else {
+                    fallbackCopy(number);
+                }
+            }
+
+            function fallbackCopy(text) {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                try {
+                    document.execCommand('copy');
+                    showToast('Nomor DANA tersalin!', 'fa-copy');
+                } catch (_) {
+                    showToast('Gagal menyalin, silakan salin manual.', 'fa-exclamation-circle');
+                }
+                document.body.removeChild(ta);
+            }
+
+            function openWhatsApp(number, message) {
+                let wa = number.replace(/\D/g, '');
+                if (!wa) {
+                    showToast('Nomor WhatsApp admin belum diatur.', 'fa-exclamation-circle');
+                    return;
+                }
+                const url = `https://wa.me/${wa}?text=${encodeURIComponent(message)}`;
+                window.open(url, '_blank');
+            }
+
+            function contactAdmin() {
+                const wa = storeData.adminWhatsapp || DEFAULTS.adminWhatsapp;
+                const msg =
+                    `Halo Admin ${storeData.adminName || 'Admin'}, saya ingin bertanya mengenai pembayaran.`;
+                openWhatsApp(wa, msg);
+            }
+
+            function payConfirm() {
+                const wa = storeData.adminWhatsapp || DEFAULTS.adminWhatsapp;
+                if (!wa) {
+                    showToast('Nomor WhatsApp admin belum diatur.', 'fa-exclamation-circle');
+                    return;
+                }
+                const msg =
+                    `Halo Admin ${storeData.adminName || 'Admin'}, saya sudah melakukan pembayaran.\nNama: \nMetode Pembayaran: \nNominal: \nBukti Transfer:`;
+                openWhatsApp(wa, msg);
+                showToast('Membuka WhatsApp...', 'fa-whatsapp');
+            }
+
+            function waDanaAction() {
+                const wa = storeData.adminWhatsapp || DEFAULTS.adminWhatsapp;
+                const dana = storeData.danaNumber || DEFAULTS.danaNumber;
+                const msg =
+                    `Halo Admin ${storeData.adminName || 'Admin'}, saya ingin melakukan pembayaran via DANA ke nomor ${dana}.`;
+                openWhatsApp(wa, msg);
+            }
+
+            // --- Login ---
+            function attemptLogin() {
+                const username = loginUsername.value.trim();
+                const password = loginPassword.value.trim();
+                if (!username || !password) {
+                    loginError.textContent = 'Harap isi username dan password';
+                    return;
+                }
+                if (verifyLogin(username, password)) {
+                    setAdminLoggedIn(true);
+                    loginOverlay.classList.remove('active');
+                    loginError.textContent = '';
+                    openAdmin();
+                } else {
+                    loginError.textContent = 'Username atau password salah';
+                    loginPassword.value = '';
+                    loginPassword.focus();
+                }
+            }
+
+            // --- Logout ---
+            function logoutAdmin() {
+                setAdminLoggedIn(false);
+                closeAdmin();
+                showToast('Anda telah logout', 'fa-sign-out-alt');
+            }
+
+            // --- Change Password ---
+            function handleChangePassword() {
+                const old = oldPassword.value.trim();
+                const newPw = newPassword.value.trim();
+                const confirm = confirmPassword.value.trim();
+                if (!old || !newPw || !confirm) {
+                    showToast('Semua field password harus diisi', 'fa-exclamation-circle');
+                    return;
+                }
+                const result = updatePassword(old, newPw, confirm);
+                if (result.success) {
+                    showToast(result.msg, 'fa-check-circle');
+                    oldPassword.value = '';
+                    newPassword.value = '';
+                    confirmPassword.value = '';
+                } else {
+                    showToast(result.msg, 'fa-exclamation-circle');
+                }
+            }
+
+            // --- Init ---
+            function init() {
+                loadFromStorage();
+                getCredentials();
+
+                if (!localStorage.getItem('vieraa_store_data')) {
+                    saveToStorage();
+                }
+
+                renderUI();
+
+                setTimeout(() => {
+                    loadingScreen.classList.add('hidden');
+                }, 600);
+
+                // --- Event listeners ---
+
+                openAdminBtn.addEventListener('click', openAdmin);
+                closeAdminBtn.addEventListener('click', closeAdmin);
+                adminOverlay.addEventListener('click', function(e) {
+                    if (e.target === adminOverlay) closeAdmin();
+                });
+                saveAdminBtn.addEventListener('click', saveAdmin);
+                logoutAdminBtn.addEventListener('click', logoutAdmin);
+
+                qrisUpload.addEventListener('change', function(e) {
+                    const file = e.target.files[0];
+                    if (file) handleQrisUpload(file);
+                    qrisUpload.value = '';
+                });
+
+                loginBtn.addEventListener('click', attemptLogin);
+                loginPassword.addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter') attemptLogin();
+                });
+                loginUsername.addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter') loginPassword.focus();
+                });
+
+                changePasswordBtn.addEventListener('click', handleChangePassword);
+
+                copyDanaBtn.addEventListener('click', copyDana);
+                waDanaBtn.addEventListener('click', waDanaAction);
+                contactAdminBtn.addEventListener('click', contactAdmin);
+                payConfirmBtn.addEventListener('click', payConfirm);
+
+                $('#footerYear').textContent = new Date().getFullYear();
+
+                document.addEventListener('keydown', function(e) {
+                    if (e.key === 'Escape') {
+                        if (adminOverlay.classList.contains('active')) closeAdmin();
+                        if (loginOverlay.classList.contains('active')) {
+                            loginOverlay.classList.remove('active');
+                            loginError.textContent = '';
+                        }
+                    }
+                });
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', init);
+            } else {
+                init();
+            }
+
+        })();
+    </script>
+
+</body>
+</html>
